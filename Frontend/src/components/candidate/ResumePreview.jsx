@@ -5,8 +5,6 @@ import { SECTION_KEYS } from "../../lib/constants";
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Builds one regex from every matched keyword (longest first), with word
-// boundaries where the keyword starts/ends with a letter or digit.
 const buildMatcher = (sections) => {
   const words = new Set();
   for (const k of SECTION_KEYS) {
@@ -20,7 +18,10 @@ const buildMatcher = (sections) => {
   if (!words.size) return null;
   const pattern = [...words]
     .sort((a, b) => b.length - a.length)
-    .map((w) => `${/^\w/.test(w) ? "\\b" : ""}${escapeRe(w)}${/\w$/.test(w) ? "\\b" : ""}`)
+    .map(
+      (w) =>
+        `${/^\w/.test(w) ? "\\b" : ""}${escapeRe(w)}${/\w$/.test(w) ? "\\b" : ""}`,
+    )
     .join("|");
   return new RegExp(`(${pattern})`, "gi");
 };
@@ -34,13 +35,13 @@ function Highlighted({ text, matcher }) {
       </mark>
     ) : (
       part
-    )
+    ),
   );
 }
 
-const isHeading = (line) => line.length <= 40 && /^[A-Z][A-Z &/]+$/.test(line.trim());
+const isHeading = (line) =>
+  line.length <= 40 && /^[A-Z][A-Z &/]+$/.test(line.trim());
 
-// Right-hand "Resume preview" panel on P5 — extracted_text with matched keywords highlighted
 export default function ResumePreview({ text, sections, filename }) {
   const matcher = useMemo(() => buildMatcher(sections), [sections]);
   const lines = (text || "").split(/\r?\n/);
@@ -53,7 +54,8 @@ export default function ResumePreview({ text, sections, filename }) {
         </h2>
         <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-mint-100 ring-1 ring-green-200" /> Matched keyword
+            <span className="h-3 w-3 rounded bg-mint-100 ring-1 ring-green-200" />{" "}
+            Matched keyword
           </span>
           {filename && <span className="truncate">· {filename}</span>}
         </p>
@@ -65,18 +67,23 @@ export default function ResumePreview({ text, sections, filename }) {
               !line.trim() ? (
                 <div key={i} className="h-2.5" />
               ) : isHeading(line) ? (
-                <p key={i} className={`pt-1 text-xs font-bold tracking-wider text-gray-900 ${i === 0 ? "text-base tracking-normal" : ""}`}>
+                <p
+                  key={i}
+                  className={`pt-1 text-xs font-bold tracking-wider text-gray-900 ${i === 0 ? "text-base tracking-normal" : ""}`}
+                >
                   {line.trim()}
                 </p>
               ) : (
                 <p key={i}>
                   <Highlighted text={line} matcher={matcher} />
                 </p>
-              )
+              ),
             )}
           </div>
         ) : (
-          <p className="py-10 text-center text-sm text-gray-400">No text preview is available for this file.</p>
+          <p className="py-10 text-center text-sm text-gray-400">
+            No text preview is available for this file.
+          </p>
         )}
       </div>
     </Card>

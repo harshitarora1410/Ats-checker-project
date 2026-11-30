@@ -1,6 +1,5 @@
 import { verdictFromScore } from "../../lib/format";
 
-// Stroke colour follows the verdict. Sizes 120 / 88 / 48 (design component library).
 const SIZES = {
   lg: { px: 120, stroke: 10, text: "text-4xl", sub: "text-xs" },
   md: { px: 88, stroke: 8, text: "text-[26px]", sub: "text-[10px]" },
@@ -16,9 +15,19 @@ export default function ScoreCircle({ score, verdict, size = "md" }) {
   const c = 2 * Math.PI * r;
   const pct = Math.min(100, Math.max(0, Number(score) || 0));
   return (
-    <div className="relative inline-flex shrink-0 items-center justify-center" style={{ width: s.px, height: s.px }}>
+    <div
+      className="relative inline-flex shrink-0 items-center justify-center"
+      style={{ width: s.px, height: s.px }}
+    >
       <svg width={s.px} height={s.px} className="-rotate-90" aria-hidden="true">
-        <circle cx={s.px / 2} cy={s.px / 2} r={r} fill="none" stroke="#eef0f3" strokeWidth={s.stroke} />
+        <circle
+          cx={s.px / 2}
+          cy={s.px / 2}
+          r={r}
+          fill="none"
+          stroke="#eef0f3"
+          strokeWidth={s.stroke}
+        />
         <circle
           cx={s.px / 2}
           cy={s.px / 2}
@@ -33,7 +42,9 @@ export default function ScoreCircle({ score, verdict, size = "md" }) {
         />
       </svg>
       <div className="absolute flex flex-col items-center leading-none">
-        <span className={`font-bold text-gray-900 ${s.text}`}>{score == null ? "—" : Math.round(score)}</span>
+        <span className={`font-bold text-gray-900 ${s.text}`}>
+          {score == null ? "—" : Math.round(score)}
+        </span>
         <span className={`mt-1 text-gray-400 ${s.sub}`}>/100</span>
       </div>
       <span className="sr-only">Score {Math.round(pct)} out of 100</span>

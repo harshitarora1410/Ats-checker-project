@@ -2,13 +2,8 @@ import { createContext, useCallback, useMemo, useState } from "react";
 import { api } from "../services";
 import { getErrorMessage } from "../lib/errors";
 
-// The JD + resumes picked on the main page (P1).
-// File objects can't be saved to localStorage, so they live here in memory —
-// that is what lets them survive the "Score Resumes -> login -> back" round trip.
-// eslint-disable-next-line react-refresh/only-export-components
 export const AnalysisDraftContext = createContext(null);
 
-// "Senior Frontend Engineer — Northwind Labs\n..." -> "Senior Frontend Engineer"
 const titleFromText = (text = "") => {
   const first = text
     .split(/\r?\n/)
@@ -20,7 +15,13 @@ const titleFromText = (text = "") => {
 };
 
 const titleFromFile = (file) =>
-  file ? file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\b(jd|job description)\b/gi, "").trim() : "";
+  file
+    ? file.name
+        .replace(/\.[^.]+$/, "")
+        .replace(/[_-]+/g, " ")
+        .replace(/\b(jd|job description)\b/gi, "")
+        .trim()
+    : "";
 
 export function AnalysisDraftProvider({ children }) {
   const [jdTitle, setJdTitle] = useState("");
@@ -41,16 +42,21 @@ export function AnalysisDraftProvider({ children }) {
     setSubmitError("");
   }, []);
 
-  // Creates the analysis and returns its job_id. Throws on failure (message in submitError).
   const submit = useCallback(
     async ({ provider, sectionWeights } = {}) => {
       setSubmitting(true);
       setSubmitError("");
       try {
-        const title = jdTitle.trim() || titleFromText(jdText) || titleFromFile(jdFile);
-        // 202 { job_id, status, total_resumes }; status may already be "failed"
-        // if every resume failed text extraction — the analyzing page explains that
-        const data = await api.createAnalysis({ jdTitle: title, jdText, jdFile, resumes, provider, sectionWeights });
+        const title =
+          jdTitle.trim() || titleFromText(jdText) || titleFromFile(jdFile);
+        const data = await api.createAnalysis({
+          jdTitle: title,
+          jdText,
+          jdFile,
+          resumes,
+          provider,
+          sectionWeights,
+        });
         clearDraft();
         return data.job_id;
       } catch (err) {
@@ -60,21 +66,44 @@ export function AnalysisDraftProvider({ children }) {
         setSubmitting(false);
       }
     },
-    [jdTitle, jdText, jdFile, resumes, clearDraft]
+    [jdTitle, jdText, jdFile, resumes, clearDraft],
   );
 
   const value = useMemo(
     () => ({
-      jdTitle, setJdTitle,
-      jdText, setJdText,
-      jdFile, setJdFile,
-      resumes, setResumes,
-      jdReady, isReady,
-      submitting, submitError, setSubmitError,
-      clearDraft, submit,
+      jdTitle,
+      setJdTitle,
+      jdText,
+      setJdText,
+      jdFile,
+      setJdFile,
+      resumes,
+      setResumes,
+      jdReady,
+      isReady,
+      submitting,
+      submitError,
+      setSubmitError,
+      clearDraft,
+      submit,
     }),
-    [jdTitle, jdText, jdFile, resumes, jdReady, isReady, submitting, submitError, clearDraft, submit]
+    [
+      jdTitle,
+      jdText,
+      jdFile,
+      resumes,
+      jdReady,
+      isReady,
+      submitting,
+      submitError,
+      clearDraft,
+      submit,
+    ],
   );
 
-  return <AnalysisDraftContext.Provider value={value}>{children}</AnalysisDraftContext.Provider>;
+  return (
+    <AnalysisDraftContext.Provider value={value}>
+      {children}
+    </AnalysisDraftContext.Provider>
+  );
 }

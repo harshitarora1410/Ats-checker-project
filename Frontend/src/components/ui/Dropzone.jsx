@@ -2,12 +2,15 @@ import { useRef, useState } from "react";
 import { ArrowDown, CloudUpload, FileWarning } from "lucide-react";
 import { ACCEPT_ATTR } from "../../lib/constants";
 
-/**
- * Drag & drop + click-to-browse file picker (no extra library).
- * States from the design: default, drag over, error.
- * onFiles(File[]) receives every picked file; validation happens in the parent.
- */
-export default function Dropzone({ onFiles, multiple = true, title, hint, error = false, icon: Icon = CloudUpload, className = "" }) {
+export default function Dropzone({
+  onFiles,
+  multiple = true,
+  title,
+  hint,
+  error = false,
+  icon: Icon = CloudUpload,
+  className = "",
+}) {
   const inputRef = useRef(null);
   const depth = useRef(0);
   const [over, setOver] = useState(false);
@@ -66,15 +69,20 @@ export default function Dropzone({ onFiles, multiple = true, title, hint, error 
         multiple={multiple}
         onChange={(e) => {
           take(e.target.files);
-          e.target.value = ""; // allow picking the same file again
+          e.target.value = "";
         }}
       />
       <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white text-strong shadow-sm">
-        <Glyph className={`h-5 w-5 ${over ? "text-primary-600" : error ? "text-weak" : ""}`} />
+        <Glyph
+          className={`h-5 w-5 ${over ? "text-primary-600" : error ? "text-weak" : ""}`}
+        />
       </span>
-      <p className="text-sm font-semibold">{over ? "Release to upload" : title}</p>
+      <p className="text-sm font-semibold">
+        {over ? "Release to upload" : title}
+      </p>
       <p className="mt-1 text-xs text-gray-500">
-        or <span className="font-semibold text-primary-600">browse</span> · {hint}
+        or <span className="font-semibold text-primary-600">browse</span> ·{" "}
+        {hint}
       </p>
     </div>
   );
