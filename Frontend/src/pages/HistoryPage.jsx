@@ -82,7 +82,6 @@ function SkeletonRows() {
   ));
 }
 
-// P8 — past analyses. "Open" goes straight to the ranking (P4), skipping P3.
 export default function HistoryPage() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -90,7 +89,6 @@ export default function HistoryPage() {
   const [model, setModel] = useState("");
   const [page, setPage] = useState(1);
 
-  // debounce typing
   useEffect(() => {
     const t = setTimeout(() => {
       setSearch(searchInput.trim());

@@ -1,6 +1,14 @@
 import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Download, FileText, Hourglass, Minus, Plus, Printer } from "lucide-react";
+import {
+  ArrowLeft,
+  Download,
+  FileText,
+  Hourglass,
+  Minus,
+  Plus,
+  Printer,
+} from "lucide-react";
 import ReportDocument from "../components/report/ReportDocument";
 import { exportElementToPdf } from "../components/report/exportPdf";
 import Button, { ButtonLink } from "../components/ui/Button";
@@ -19,9 +27,14 @@ const initialZoom = () => {
   return fit >= 1 ? 1 : ZOOMS.filter((z) => z <= fit).pop() || 0.5;
 };
 
-const stamp = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const stamp = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 
-// P6 — PDF report viewer: zoom, Print (browser dialog) and Download (.pdf file)
 export default function ReportPage() {
   const { jobId, resumeId } = useParams();
   const sheetRef = useRef(null);
@@ -30,7 +43,11 @@ export default function ReportPage() {
   const [downloadError, setDownloadError] = useState("");
   const [generatedAt] = useState(() => stamp.format(new Date()));
 
-  const { data: detail, error, loading } = useAsync(() => api.getResume(jobId, resumeId), [jobId, resumeId]);
+  const {
+    data: detail,
+    error,
+    loading,
+  } = useAsync(() => api.getResume(jobId, resumeId), [jobId, resumeId]);
   const backUrl = `/analyze/${jobId}/resumes/${resumeId}`;
 
   if (loading) return <PageSpinner label="Preparing report…" />;
@@ -43,27 +60,44 @@ export default function ReportPage() {
             <EmptyState
               icon={Hourglass}
               title="Report not ready"
-              description={detail.error_message || "The report is available once this resume has been scored."}
+              description={
+                detail.error_message ||
+                "The report is available once this resume has been scored."
+              }
               action={<ButtonLink to={backUrl}>Back to candidate</ButtonLink>}
             />
           ) : (
-            <ErrorState error={error} notFoundTitle="Report not found" action={<ButtonLink to={backUrl}>Back to candidate</ButtonLink>} />
+            <ErrorState
+              error={error}
+              notFoundTitle="Report not found"
+              action={<ButtonLink to={backUrl}>Back to candidate</ButtonLink>}
+            />
           )}
         </Card>
       </div>
     );
   }
 
-  const name = detail.candidate_name || nameFromFilename(detail.original_filename);
+  const name =
+    detail.candidate_name || nameFromFilename(detail.original_filename);
   const filename = `${fileSafe(name)}_ATS_Report.pdf`;
 
   const download = async () => {
     setDownloading(true);
     setDownloadError("");
     try {
-      await exportElementToPdf(sheetRef.current, filename, `${name} — ATS report`);
+      await exportElementToPdf(
+        sheetRef.current,
+        filename,
+        `${name} — ATS report`,
+      );
     } catch (err) {
-      setDownloadError(getErrorMessage(err, "Could not create the PDF. Use Print → Save as PDF instead."));
+      setDownloadError(
+        getErrorMessage(
+          err,
+          "Could not create the PDF. Use Print → Save as PDF instead.",
+        ),
+      );
     } finally {
       setDownloading(false);
     }
@@ -75,7 +109,11 @@ export default function ReportPage() {
     <div className="min-h-screen bg-gray-200">
       <header className="no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 bg-gray-900 px-4 py-2.5 text-white sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <Link to={backUrl} className="rounded-lg p-1.5 hover:bg-white/10" aria-label="Back to candidate">
+          <Link
+            to={backUrl}
+            className="rounded-lg p-1.5 hover:bg-white/10"
+            aria-label="Back to candidate"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <FileText className="h-4 w-4 shrink-0 text-red-400" />
@@ -92,9 +130,13 @@ export default function ReportPage() {
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <span className="w-12 text-center text-xs tabular-nums">{Math.round(zoom * 100)}%</span>
+          <span className="w-12 text-center text-xs tabular-nums">
+            {Math.round(zoom * 100)}%
+          </span>
           <button
-            onClick={() => setZoom(ZOOMS[Math.min(ZOOMS.length - 1, zoomIndex + 1)])}
+            onClick={() =>
+              setZoom(ZOOMS[Math.min(ZOOMS.length - 1, zoomIndex + 1)])
+            }
             disabled={zoomIndex >= ZOOMS.length - 1}
             className="rounded p-1.5 hover:bg-white/10 disabled:opacity-40"
             aria-label="Zoom in"
@@ -114,14 +156,22 @@ export default function ReportPage() {
       </header>
 
       {downloadError && (
-        <p className="no-print bg-red-50 px-6 py-2 text-center text-sm text-red-700" role="alert">
+        <p
+          className="no-print bg-red-50 px-6 py-2 text-center text-sm text-red-700"
+          role="alert"
+        >
           {downloadError}
         </p>
       )}
 
       <div className="print-reset overflow-x-auto px-4 py-8">
         <div className="print-reset mx-auto w-fit" style={{ zoom }}>
-          <ReportDocument ref={sheetRef} detail={detail} name={name} generatedAt={generatedAt} />
+          <ReportDocument
+            ref={sheetRef}
+            detail={detail}
+            name={name}
+            generatedAt={generatedAt}
+          />
         </div>
       </div>
     </div>

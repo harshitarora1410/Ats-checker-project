@@ -2,11 +2,13 @@ import { Link } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
 import Logo, { LogoMark } from "../ui/Logo";
 
-// Login / signup shell (design page 1): logo top-left, soft gradient, centred card
 export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-linear-to-br from-mint-50 via-white to-primary-50">
-      <div className="dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div
+        className="dot-grid pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      />
 
       <header className="relative px-5 py-4 sm:px-8">
         <Logo />
@@ -33,10 +35,18 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
       </main>
 
       <footer className="relative flex flex-wrap items-center justify-between gap-2 px-5 py-4 text-xs text-gray-400 sm:px-8">
-        <span>© {new Date().getFullYear()} ATS Resume Scorer</span>
+        <span>© {new Date().getFullYear()} AlgoHire</span>
         <span className="flex gap-2">
-          <Link to="/" className="hover:text-gray-600">Home</Link>·
-          <a href="mailto:support@algoworks.com" className="hover:text-gray-600">Support</a>
+          <Link to="/" className="hover:text-gray-600">
+            Home
+          </Link>
+          ·
+          <a
+            href="mailto:support@algoworks.com"
+            className="hover:text-gray-600"
+          >
+            Support
+          </a>
         </span>
       </footer>
     </div>

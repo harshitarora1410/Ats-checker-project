@@ -1,7 +1,3 @@
-// Access + refresh tokens.
-// "Keep me signed in" checked   -> localStorage (survives browser restart)
-// "Keep me signed in" unchecked -> sessionStorage (cleared when the tab closes)
-
 const ACCESS = "ats.access_token";
 const REFRESH = "ats.refresh_token";
 
@@ -25,9 +21,13 @@ export const tokenStorage = {
   getAccess: () => read(ACCESS),
   getRefresh: () => read(REFRESH),
 
-  // `remember` undefined = keep using the current store (token refresh)
   set({ access_token, refresh_token }, remember) {
-    const store = remember === undefined ? activeStore() : remember ? localStorage : sessionStorage;
+    const store =
+      remember === undefined
+        ? activeStore()
+        : remember
+          ? localStorage
+          : sessionStorage;
     const other = store === localStorage ? sessionStorage : localStorage;
     other.removeItem(ACCESS);
     other.removeItem(REFRESH);

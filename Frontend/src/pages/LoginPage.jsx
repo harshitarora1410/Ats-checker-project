@@ -15,10 +15,14 @@ import { USE_MOCK } from "../config";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// P2 — login. After success: intent-based redirect (usePostAuthRedirect).
 export default function LoginPage() {
   const [params] = useSearchParams();
-  const { login, isAuthenticated, loading: checkingSession, sessionExpired } = useAuth();
+  const {
+    login,
+    isAuthenticated,
+    loading: checkingSession,
+    sessionExpired,
+  } = useAuth();
   const redirectAfterAuth = usePostAuthRedirect();
 
   const [email, setEmail] = useState("");
@@ -32,7 +36,6 @@ export default function LoginPage() {
   const intent = params.get("intent");
   const expired = params.get("expired") === "1" || sessionExpired;
 
-  // already signed in (e.g. opened /login by hand) -> straight to the target
   if (!checkingSession && isAuthenticated && !busy) {
     return <Navigate to={pathForParams(params)} replace />;
   }
@@ -60,7 +63,6 @@ export default function LoginPage() {
       setBusy(false);
       return;
     }
-    // stays "busy" while an intent=score analysis is being created
     await redirectAfterAuth(user);
   };
 
@@ -71,14 +73,19 @@ export default function LoginPage() {
       footer={
         <>
           New here?{" "}
-          <Link to={carryParams(params, "signup")} className="font-semibold text-primary-600 hover:underline">
+          <Link
+            to={carryParams(params, "signup")}
+            className="font-semibold text-primary-600 hover:underline"
+          >
             Create an account
           </Link>
         </>
       }
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        {expired && !serverError && <Alert tone="warning">Session expired, please login again</Alert>}
+        {expired && !serverError && (
+          <Alert tone="warning">Session expired, please login again</Alert>
+        )}
         {!expired && <IntentNotice intent={intent} />}
         {serverError && <Alert>{serverError}</Alert>}
 
@@ -114,7 +121,10 @@ export default function LoginPage() {
           }
         />
         {showReset && (
-          <p className="-mt-2 text-xs text-gray-500">Password resets are handled by your admin. Ask them to reset it for you.</p>
+          <p className="-mt-2 text-xs text-gray-500">
+            Password resets are handled by your admin. Ask them to reset it for
+            you.
+          </p>
         )}
 
         <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-gray-700">
@@ -134,8 +144,11 @@ export default function LoginPage() {
 
         {USE_MOCK && (
           <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">
-            Mock mode — try <span className="font-medium text-gray-700">vaibhav.shukla@algoworks.com</span> /{" "}
-            <span className="font-medium text-gray-700">Algoworks@123</span>
+            Mock mode — try{" "}
+            <span className="font-medium text-gray-700">
+              vaibhav.shukla@algoworks.com
+            </span>{" "}
+            / <span className="font-medium text-gray-700">Algoworks@123</span>
           </p>
         )}
       </form>

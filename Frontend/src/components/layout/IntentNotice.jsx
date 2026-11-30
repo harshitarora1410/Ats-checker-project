@@ -1,7 +1,6 @@
 import { History, Settings, WandSparkles } from "lucide-react";
 import { useAnalysisDraft } from "../../hooks/useAnalysisDraft";
 
-// Tells the user why they landed on login/signup and where they'll go next
 export default function IntentNotice({ intent, verb = "Sign in" }) {
   const { isReady, resumes } = useAnalysisDraft();
 

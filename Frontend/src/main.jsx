@@ -11,6 +11,7 @@ createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <AuthProvider>
         <AnalysisDraftProvider>
+          
           <App />
         </AnalysisDraftProvider>
       </AuthProvider>
