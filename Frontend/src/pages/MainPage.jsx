@@ -10,19 +10,26 @@ import { useAnalysisDraft } from "../hooks/useAnalysisDraft";
 import { authUrl } from "../lib/intent";
 import { loadSettings } from "../lib/settingsStore";
 
-// P1 — public main page: JD + resumes -> "Score Resumes"
 export default function MainPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated } = useAuth();
-  const { jdReady, isReady, resumes, clearDraft, submit, submitting, submitError, setSubmitError } = useAnalysisDraft();
+  const {
+    jdReady,
+    isReady,
+    resumes,
+    clearDraft,
+    submit,
+    submitting,
+    submitError,
+    setSubmitError,
+  } = useAnalysisDraft();
 
   const notice = location.state?.notice;
 
   const handleScore = async () => {
     if (!isReady) return;
 
-    // Guest: login first. The draft stays in memory and is submitted right after login.
     if (!isAuthenticated) {
       navigate(authUrl("login", { intent: "score" }));
       return;
@@ -33,7 +40,6 @@ export default function MainPage() {
       const jobId = await submit({ provider, sectionWeights: weights });
       navigate(`/analyze/${jobId}/progress`);
     } catch {
-      // submitError is shown above the cards
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -65,7 +71,10 @@ export default function MainPage() {
           className="mb-5"
           title="Could not start the analysis"
           action={
-            <button className="text-xs font-semibold underline" onClick={() => setSubmitError("")}>
+            <button
+              className="text-xs font-semibold underline"
+              onClick={() => setSubmitError("")}
+            >
               Dismiss
             </button>
           }

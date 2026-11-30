@@ -1,19 +1,42 @@
-import { Award, Briefcase, CircleCheck, CircleX, CodeXml, GraduationCap, WandSparkles } from "lucide-react";
+import {
+  Award,
+  Briefcase,
+  CircleCheck,
+  CircleX,
+  CodeXml,
+  GraduationCap,
+  WandSparkles,
+} from "lucide-react";
 import Card from "../ui/Card";
 import ProgressBar, { toneForScore } from "../ui/ProgressBar";
 import { SECTION_LABELS } from "../../lib/constants";
 import { oneDecimal } from "../../lib/format";
 
-export const SECTION_ICONS = { skills: CodeXml, experience: Briefcase, education: GraduationCap, certifications: Award };
+export const SECTION_ICONS = {
+  skills: CodeXml,
+  experience: Briefcase,
+  education: GraduationCap,
+  certifications: Award,
+};
 
 function ItemList({ items, tone }) {
-  if (!items?.length) return <p className="text-sm text-gray-400">{tone === "matched" ? "None" : "Nothing missing"}</p>;
+  if (!items?.length)
+    return (
+      <p className="text-sm text-gray-400">
+        {tone === "matched" ? "None" : "Nothing missing"}
+      </p>
+    );
   const Icon = tone === "matched" ? CircleCheck : CircleX;
   return (
     <ul className="space-y-1.5">
       {items.map((item, i) => (
-        <li key={`${item}-${i}`} className="flex items-start gap-2 text-sm text-gray-800">
-          <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone === "matched" ? "text-strong" : "text-weak"}`} />
+        <li
+          key={`${item}-${i}`}
+          className="flex items-start gap-2 text-sm text-gray-800"
+        >
+          <Icon
+            className={`mt-0.5 h-4 w-4 shrink-0 ${tone === "matched" ? "text-strong" : "text-weak"}`}
+          />
           {item}
         </li>
       ))}
@@ -21,8 +44,12 @@ function ItemList({ items, tone }) {
   );
 }
 
-// One of the four section cards on P5
-export default function SectionCard({ sectionKey, section = {}, weight, points }) {
+export default function SectionCard({
+  sectionKey,
+  section = {},
+  weight,
+  points,
+}) {
   const Icon = SECTION_ICONS[sectionKey];
   const score = section.score ?? 0;
   return (
@@ -33,10 +60,13 @@ export default function SectionCard({ sectionKey, section = {}, weight, points }
             <Icon className="h-5 w-5" />
           </span>
           <div>
-            <h3 className="font-bold text-gray-900">{SECTION_LABELS[sectionKey]}</h3>
+            <h3 className="font-bold text-gray-900">
+              {SECTION_LABELS[sectionKey]}
+            </h3>
             {weight != null && (
               <p className="text-xs text-gray-500">
-                Weight {oneDecimal(weight)}% · contributes {oneDecimal(points)} pts
+                Weight {oneDecimal(weight)}% · contributes {oneDecimal(points)}{" "}
+                pts
               </p>
             )}
           </div>
@@ -47,15 +77,25 @@ export default function SectionCard({ sectionKey, section = {}, weight, points }
         </p>
       </div>
 
-      <ProgressBar value={score} tone={toneForScore(score)} height="h-2" className="mt-4" label={`${SECTION_LABELS[sectionKey]} score`} />
+      <ProgressBar
+        value={score}
+        tone={toneForScore(score)}
+        height="h-2"
+        className="mt-4"
+        label={`${SECTION_LABELS[sectionKey]} score`}
+      />
 
       <div className="mt-4 grid grid-cols-2 gap-4">
         <div>
-          <p className="mb-2 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">Matched items</p>
+          <p className="mb-2 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
+            Matched items
+          </p>
           <ItemList items={section.matched} tone="matched" />
         </div>
         <div>
-          <p className="mb-2 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">Missing items</p>
+          <p className="mb-2 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
+            Missing items
+          </p>
           <ItemList items={section.missing} tone="missing" />
         </div>
       </div>
@@ -66,7 +106,9 @@ export default function SectionCard({ sectionKey, section = {}, weight, points }
             <p className="flex items-center gap-1.5 text-xs font-semibold text-green-800">
               <WandSparkles className="h-3.5 w-3.5" /> Why this score
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-gray-700">{section.reasoning}</p>
+            <p className="mt-1 text-sm leading-relaxed text-gray-700">
+              {section.reasoning}
+            </p>
           </div>
         </div>
       )}

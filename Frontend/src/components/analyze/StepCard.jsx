@@ -1,8 +1,13 @@
 import { CircleCheck } from "lucide-react";
 import Card from "../ui/Card";
 
-// Numbered card used for "1 Job description" and "2 Upload resumes"
-export default function StepCard({ number, title, description, badge, children }) {
+export default function StepCard({
+  number,
+  title,
+  description,
+  badge,
+  children,
+}) {
   return (
     <Card className="p-5 shadow-sm sm:p-6">
       <div className="mb-5 flex items-start justify-between gap-3">

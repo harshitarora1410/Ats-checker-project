@@ -1,4 +1,4 @@
-# ATS Resume Scorer — Frontend
+# AlgoHire — Frontend
 
 React 19 + Vite + Tailwind CSS v4 frontend for the ATS Score Checker.
 Built from the design (UX Pilot PDF) and the *Frontend API Integration Guide*.

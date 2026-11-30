@@ -17,7 +17,8 @@ import { ACTIVE_JOB_STATUSES, SECTION_KEYS } from "../lib/constants";
 import { nameFromFilename } from "../lib/files";
 import { fileSafe, formatDateTime, pluralize } from "../lib/format";
 
-const displayName = (r) => r.candidate_name || nameFromFilename(r.original_filename);
+const displayName = (r) =>
+  r.candidate_name || nameFromFilename(r.original_filename);
 
 const csvCell = (v) => {
   const s = v == null ? "" : String(v);
@@ -25,7 +26,16 @@ const csvCell = (v) => {
 };
 
 function exportCsv(job) {
-  const header = ["Rank", "Candidate", "File", "Overall score", "Verdict", ...SECTION_KEYS.map((k) => `${k} score`), "Status", "Error"];
+  const header = [
+    "Rank",
+    "Candidate",
+    "File",
+    "Overall score",
+    "Verdict",
+    ...SECTION_KEYS.map((k) => `${k} score`),
+    "Status",
+    "Error",
+  ];
   const rows = job.resumes.map((r) => [
     r.rank,
     displayName(r),
@@ -36,14 +46,20 @@ function exportCsv(job) {
     r.status,
     r.error_message,
   ]);
-  const csv = [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: `${fileSafe(job.jd_title || "analysis")}_ranking.csv` });
+  const csv = [header, ...rows]
+    .map((row) => row.map(csvCell).join(","))
+    .join("\n");
+  const url = URL.createObjectURL(
+    new Blob([csv], { type: "text/csv;charset=utf-8" }),
+  );
+  const a = Object.assign(document.createElement("a"), {
+    href: url,
+    download: `${fileSafe(job.jd_title || "analysis")}_ranking.csv`,
+  });
   a.click();
   URL.revokeObjectURL(url);
 }
 
-// P4 — ranked candidates. History "Open" lands here directly.
 export default function RankingPage() {
   const { jobId } = useParams();
   const { job, error, loading } = useJobPolling(jobId);
@@ -51,12 +67,24 @@ export default function RankingPage() {
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("score");
 
-  const scored = useMemo(() => (job?.resumes || []).filter((r) => r.status === "done"), [job]);
-  const failed = useMemo(() => (job?.resumes || []).filter((r) => r.status === "failed"), [job]);
+  const scored = useMemo(
+    () => (job?.resumes || []).filter((r) => r.status === "done"),
+    [job],
+  );
+  const failed = useMemo(
+    () => (job?.resumes || []).filter((r) => r.status === "failed"),
+    [job],
+  );
 
   const counts = useMemo(() => {
     const by = (v) => scored.filter((r) => r.verdict === v).length;
-    return { all: scored.length, strong: by("strong"), moderate: by("moderate"), weak: by("weak"), failed: failed.length };
+    return {
+      all: scored.length,
+      strong: by("strong"),
+      moderate: by("moderate"),
+      weak: by("weak"),
+      failed: failed.length,
+    };
   }, [scored, failed]);
 
   const visible = useMemo(() => {
@@ -64,7 +92,9 @@ export default function RankingPage() {
     const list = scored.filter(
       (r) =>
         (filter === "all" || r.verdict === filter) &&
-        (!q || displayName(r).toLowerCase().includes(q) || r.original_filename.toLowerCase().includes(q))
+        (!q ||
+          displayName(r).toLowerCase().includes(q) ||
+          r.original_filename.toLowerCase().includes(q)),
     );
     return sort === "name"
       ? [...list].sort((a, b) => displayName(a).localeCompare(displayName(b)))
@@ -77,7 +107,11 @@ export default function RankingPage() {
     return (
       <PageContainer>
         <Card>
-          <ErrorState error={error} notFoundTitle="Analysis not found" action={<ButtonLink to="/history">Back to History</ButtonLink>} />
+          <ErrorState
+            error={error}
+            notFoundTitle="Analysis not found"
+            action={<ButtonLink to="/history">Back to History</ButtonLink>}
+          />
         </Card>
       </PageContainer>
     );
@@ -94,16 +128,24 @@ export default function RankingPage() {
       <div className="mt-3 mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-[28px] leading-tight font-bold text-gray-900">{job.jd_title || "Untitled role"}</h1>
-            {job.model_used && <ModelBadge model={job.model_used} prefix="Scored with " />}
+            <h1 className="text-[28px] leading-tight font-bold text-gray-900">
+              {job.jd_title || "Untitled role"}
+            </h1>
+            {job.model_used && (
+              <ModelBadge model={job.model_used} prefix="Scored with " />
+            )}
           </div>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500">
             <span className="flex items-center gap-1.5">
               <Users className="h-4 w-4" />
-              <strong className="font-semibold text-gray-800">{pluralize(job.total_resumes, "resume")}</strong> {running ? "uploaded" : "scored"}
+              <strong className="font-semibold text-gray-800">
+                {pluralize(job.total_resumes, "resume")}
+              </strong>{" "}
+              {running ? "uploaded" : "scored"}
             </span>
             <span className="flex items-center gap-1.5">
-              <CalendarDays className="h-4 w-4" /> {formatDateTime(job.created_at)}
+              <CalendarDays className="h-4 w-4" />{" "}
+              {formatDateTime(job.created_at)}
             </span>
           </p>
         </div>
@@ -114,8 +156,12 @@ export default function RankingPage() {
 
       {running && (
         <Alert tone="info" className="mb-4" title="Still analyzing">
-          {p.done_count ?? 0} of {job.total_resumes} done — this page updates automatically.{" "}
-          <Link to={`/analyze/${jobId}/progress`} className="font-semibold underline">
+          {p.done_count ?? 0} of {job.total_resumes} done — this page updates
+          automatically.{" "}
+          <Link
+            to={`/analyze/${jobId}/progress`}
+            className="font-semibold underline"
+          >
             Watch progress
           </Link>
         </Alert>
@@ -127,7 +173,9 @@ export default function RankingPage() {
       )}
       {p.has_partial_failures && !running && (
         <Alert tone="warning" className="mb-4">
-          {pluralize(failed.length, "resume")} could not be read and {failed.length > 1 ? "were" : "was"} not scored. The other results are below.
+          {pluralize(failed.length, "resume")} could not be read and{" "}
+          {failed.length > 1 ? "were" : "was"} not scored. The other results are
+          below.
         </Alert>
       )}
 
@@ -168,20 +216,31 @@ export default function RankingPage() {
             ))}
             {visible.length === 0 && scored.length > 0 && (
               <Card>
-                <EmptyState title="No candidates match" description="Try a different name or verdict filter." />
+                <EmptyState
+                  title="No candidates match"
+                  description="Try a different name or verdict filter."
+                />
               </Card>
             )}
             {running && scored.length === 0 && (
               <Card>
-                <EmptyState icon={ClipboardList} title="Scoring in progress" description="Ranked candidates appear here as soon as they are scored." />
+                <EmptyState
+                  icon={ClipboardList}
+                  title="Scoring in progress"
+                  description="Ranked candidates appear here as soon as they are scored."
+                />
               </Card>
             )}
-            {showFailed && failed.map((r) => <FailedCard key={r.resume_id} resume={r} />)}
+            {showFailed &&
+              failed.map((r) => <FailedCard key={r.resume_id} resume={r} />)}
           </div>
         </>
       )}
 
-      <p className="mt-8 text-xs text-gray-400">Scores are AI-assisted recommendations. Always review candidates before making hiring decisions.</p>
+      <p className="mt-8 text-xs text-gray-400">
+        Scores are AI-assisted recommendations. Always review candidates before
+        making hiring decisions.
+      </p>
     </PageContainer>
   );
 }
